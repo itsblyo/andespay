@@ -1,0 +1,40 @@
+server:
+  port: 8081
+  shutdown: graceful
+
+spring:
+  application:
+    name: pedidos
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/pedidos
+    username: ${DB_USUARIO:andespay}
+    password: ${DB_CLAVE:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/mensajeria,classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVIDORES:localhost:9092}
+    consumer:
+      group-id: pedidos
+      auto-offset-reset: earliest
+    producer:
+      acks: all
+  mvc:
+    problemdetails:
+      enabled: true
+
+andespay:
+  jwt:
+    secreto: ${JWT_SECRETO}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    tags:
+      servicio: ${spring.application.name}

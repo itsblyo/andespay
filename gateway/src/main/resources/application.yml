@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: ${LIMITE_POR_SEGUNDO:20}
+                redis-rate-limiter.burstCapacity: ${LIMITE_RAFAGA:40}
+                key-resolver: "#{@porUsuario}"
+          routes:
+            - id: pedidos
+              uri: ${PEDIDOS_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/pedidos/**
+            - id: inventario
+              uri: ${INVENTARIO_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/productos/**
+            - id: notificaciones
+              uri: ${NOTIFICACIONES_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/notificaciones/**
+
+andespay:
+  jwt:
+    # HS256 necesita al menos 32 caracteres. Sin valor por defecto a propósito.
+    secreto: ${JWT_SECRETO}
+    duracion: 30m
+  # Usuarios de demostración. En producción esto sería un proveedor de identidad.
+  demo:
+    usuario: ${DEMO_USUARIO}
+    clave: ${DEMO_CLAVE}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    tags:
+      servicio: ${spring.application.name}

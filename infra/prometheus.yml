@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: andespay
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: [gateway:8080, pedidos:8080, inventario:8080, pagos:8080, notificaciones:8080]

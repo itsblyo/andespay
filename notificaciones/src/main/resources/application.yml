@@ -1,0 +1,36 @@
+server:
+  port: 8084
+  shutdown: graceful
+
+spring:
+  application:
+    name: notificaciones
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/notificaciones
+    username: ${DB_USUARIO:andespay}
+    password: ${DB_CLAVE:}
+  flyway:
+    locations: classpath:db/mensajeria,classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVIDORES:localhost:9092}
+    consumer:
+      group-id: notificaciones
+      auto-offset-reset: earliest
+    producer:
+      acks: all
+  mvc:
+    problemdetails:
+      enabled: true
+
+andespay:
+  jwt:
+    secreto: ${JWT_SECRETO}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    tags:
+      servicio: ${spring.application.name}
